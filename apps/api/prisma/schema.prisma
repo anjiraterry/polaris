@@ -1,0 +1,583 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ENUMS
+enum AuthProvider {
+  supabase
+  google
+  apple
+}
+
+enum MotivationStyle {
+  gentle
+  direct
+  aggressive
+}
+
+enum ReminderTone {
+  encouraging
+  neutral
+  direct
+}
+
+enum Category {
+  health
+  career
+  learning
+  finance
+  relationships
+  personal
+  other
+}
+
+enum GoalStatus {
+  active
+  paused
+  completed
+}
+
+enum Priority {
+  high
+  medium
+  low
+}
+
+enum ProgressMode {
+  auto
+  manual
+}
+
+enum MilestoneStatus {
+  pending
+  in_progress
+  completed
+}
+
+enum TaskStatus {
+  pending
+  in_progress
+  completed
+  skipped
+}
+
+enum FrequencyType {
+  daily
+  weekly
+  custom
+}
+
+enum HabitLogStatus {
+  completed
+  missed
+  skipped
+}
+
+enum SessionStatus {
+  active
+  completed
+  interrupted
+  abandoned
+}
+
+enum ReminderEntityType {
+  goal
+  habit
+  task
+  general
+}
+
+enum ReminderType {
+  static
+  dynamic
+}
+
+enum Platform {
+  ios
+  android
+  web
+}
+
+enum NotificationType {
+  reminder
+  nudge
+  milestone_celebration
+  recovery
+  streak_alert
+  inactivity
+  weekly_summary
+  focus_complete
+}
+
+enum NotificationStatus {
+  pending
+  sent
+  read
+  dismissed
+  failed
+  suppressed
+}
+
+enum EventType {
+  user_registered
+  user_login
+  onboarding_completed
+  goal_created
+  goal_updated
+  goal_completed
+  goal_paused
+  goal_deleted
+  milestone_completed
+  task_completed
+  task_skipped
+  habit_created
+  habit_completed
+  habit_missed
+  habit_deleted
+  streak_extended
+  streak_broken
+  streak_recovered
+  reminder_created
+  reminder_deleted
+  notification_sent
+  notification_read
+  notification_dismissed
+  notification_suppressed
+  checkin_created
+  focus_session_started
+  focus_session_completed
+  focus_session_interrupted
+  focus_session_abandoned
+  weekly_summary_sent
+}
+
+enum MemoryType {
+  excuse_pattern
+  intervention_success
+  emotional_state
+  productivity_window
+  coaching_preference
+  relapse_pattern
+  focus_pattern
+  estimation_accuracy
+}
+
+enum MemorySource {
+  system
+  user
+}
+
+enum MessageRole {
+  user
+  assistant
+  tool
+}
+
+enum ToolCallStatus {
+  pending
+  success
+  failed
+  rejected
+}
+
+// MODELS
+
+model User {
+  id            String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  email         String       @unique
+  auth_provider AuthProvider @default(supabase)
+  is_verified   Boolean      @default(false)
+  created_by    String?      @default("system")
+  updated_by    String?
+  deleted_at    DateTime?
+  created_at    DateTime     @default(now())
+  updated_at    DateTime     @updatedAt
+
+  profile              UserProfile?
+  goals                Goal[]
+  tasks                Task[]
+  habits               Habit[]
+  habit_logs           HabitLog[]
+  streaks              Streak[]
+  daily_checkins       DailyCheckin[]
+  focus_sessions       FocusSession[]
+  reminders            Reminder[]
+  notification_rules   NotificationRule?
+  notification_devices NotificationDevice[]
+  notifications        Notification[]
+  analytics_events     AnalyticsEvent[]
+  user_memories        UserMemory[]
+  conversations        Conversation[]
+  messages             Message[]
+  ai_tool_calls        AiToolCall[]
+
+  @@map("users")
+}
+
+model UserProfile {
+  id                        String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  user_id                   String          @unique @db.Uuid
+  user                      User            @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  display_name              String?
+  avatar_url                String?
+  timezone                  String          @default("UTC")
+  motivation_style          MotivationStyle @default(gentle)
+  productivity_window_start String?
+  productivity_window_end   String?
+  wake_time                 String?
+  sleep_time                String?
+  reminder_tone             ReminderTone    @default(encouraging)
+  onboarding_completed      Boolean         @default(false)
+  weekly_goal_target        Int             @default(5)
+  created_by                String?
+  updated_by                String?
+  updated_at                DateTime        @updatedAt
+
+  @@map("user_profiles")
+}
+
+model Goal {
+  id            String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  user_id       String       @db.Uuid
+  user          User         @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  title         String
+  description   String?
+  category      Category
+  status        GoalStatus   @default(active)
+  priority      Priority     @default(medium)
+  progress      Float        @default(0.0)
+  progress_mode ProgressMode @default(auto)
+  target_date   DateTime?
+  completed_at  DateTime?
+  created_by    String?
+  updated_by    String?
+  deleted_at    DateTime?
+  created_at    DateTime     @default(now())
+  updated_at    DateTime     @updatedAt
+
+  milestones     Milestone[]
+  tasks          Task[]
+  habits         Habit[]
+  focus_sessions FocusSession[]
+
+  @@map("goals")
+}
+
+model Milestone {
+  id           String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  goal_id      String          @db.Uuid
+  goal         Goal            @relation(fields: [goal_id], references: [id], onDelete: Cascade)
+  title        String
+  description  String?
+  status       MilestoneStatus @default(pending)
+  due_date     DateTime?
+  order_index  Int
+  progress     Float           @default(0.0)
+  completed_at DateTime?
+  created_by   String?
+  updated_by   String?
+  deleted_at   DateTime?
+  created_at   DateTime        @default(now())
+  updated_at   DateTime        @updatedAt
+
+  tasks Task[]
+
+  @@map("milestones")
+}
+
+model Task {
+  id                String     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  user_id           String     @db.Uuid
+  user              User       @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  goal_id           String?    @db.Uuid
+  goal              Goal?      @relation(fields: [goal_id], references: [id], onDelete: SetNull)
+  milestone_id      String?    @db.Uuid
+  milestone         Milestone? @relation(fields: [milestone_id], references: [id], onDelete: SetNull)
+  title             String
+  description       String?
+  status            TaskStatus @default(pending)
+  priority          Priority   @default(medium)
+  estimated_minutes Int?
+  due_date          DateTime?
+  order_index       Int        @default(0)
+  completed_at      DateTime?
+  created_by        String?
+  updated_by        String?
+  deleted_at        DateTime?
+  created_at        DateTime   @default(now())
+  updated_at        DateTime   @updatedAt
+
+  focus_sessions FocusSession[]
+
+  @@map("tasks")
+}
+
+model Habit {
+  id             String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  user_id        String        @db.Uuid
+  user           User          @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  goal_id        String?       @db.Uuid
+  goal           Goal?         @relation(fields: [goal_id], references: [id], onDelete: SetNull)
+  title          String
+  description    String?
+  category       Category
+  frequency_type FrequencyType
+  frequency_days Int[]
+  target_count   Int           @default(1)
+  color          String?
+  icon           String?
+  start_date     DateTime      @default(now())
+  created_by     String?
+  updated_by     String?
+  deleted_at     DateTime?
+  created_at     DateTime      @default(now())
+  updated_at     DateTime      @updatedAt
+
+  habit_logs     HabitLog[]
+  streak         Streak?
+  focus_sessions FocusSession[]
+
+  @@map("habits")
+}
+
+model HabitLog {
+  id              String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  habit_id        String         @db.Uuid
+  habit           Habit          @relation(fields: [habit_id], references: [id], onDelete: Cascade)
+  user_id         String         @db.Uuid
+  user            User           @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  status          HabitLogStatus
+  note            String?
+  idempotency_key String         @unique
+  logged_at       DateTime
+  created_by      String?
+  created_at      DateTime       @default(now())
+
+  @@map("habit_logs")
+}
+
+model Streak {
+  id                  String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  habit_id            String    @unique @db.Uuid
+  habit               Habit     @relation(fields: [habit_id], references: [id], onDelete: Cascade)
+  user_id             String    @db.Uuid
+  user                User      @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  current_streak      Int       @default(0)
+  longest_streak      Int       @default(0)
+  last_completed_date DateTime?
+  grace_period_used   Boolean   @default(false)
+  grace_used_at       DateTime?
+  total_completions   Int       @default(0)
+  total_misses        Int       @default(0)
+  updated_at          DateTime  @updatedAt
+
+  @@map("streaks")
+}
+
+model DailyCheckin {
+  id            String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  user_id       String   @db.Uuid
+  user          User     @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  mood_score    Int
+  energy_score  Int
+  stress_score  Int
+  note          String?
+  checked_in_at DateTime
+  created_by    String?
+  created_at    DateTime @default(now())
+
+  @@unique([user_id, checked_in_at])
+  @@map("daily_checkins")
+}
+
+model FocusSession {
+  id                       String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  user_id                  String        @db.Uuid
+  user                     User          @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  task_id                  String?       @db.Uuid
+  task                     Task?         @relation(fields: [task_id], references: [id], onDelete: SetNull)
+  goal_id                  String?       @db.Uuid
+  goal                     Goal?         @relation(fields: [goal_id], references: [id], onDelete: SetNull)
+  habit_id                 String?       @db.Uuid
+  habit                    Habit?        @relation(fields: [habit_id], references: [id], onDelete: SetNull)
+  title                    String?
+  planned_duration_minutes Int?
+  actual_duration_minutes  Int?
+  started_at               DateTime
+  ended_at                 DateTime?
+  status                   SessionStatus @default(active)
+  interruption_count       Int           @default(0)
+  notes                    String?
+  created_by               String?
+  updated_by               String?
+  deleted_at               DateTime?
+  created_at               DateTime      @default(now())
+  updated_at               DateTime      @updatedAt
+
+  @@map("focus_sessions")
+}
+
+model Reminder {
+  id              String             @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  user_id         String             @db.Uuid
+  user            User               @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  entity_type     ReminderEntityType
+  entity_id       String?            @db.Uuid
+  title           String
+  body            String?
+  reminder_type   ReminderType       @default(static)
+  cron_expression String?
+  scheduled_at    DateTime?
+  idempotency_key String             @unique
+  created_by      String?
+  updated_by      String?
+  deleted_at      DateTime?
+  last_sent_at    DateTime?
+  created_at      DateTime           @default(now())
+  updated_at      DateTime           @updatedAt
+
+  notifications Notification[]
+
+  @@map("reminders")
+}
+
+model NotificationRule {
+  id                             String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  user_id                        String    @unique @db.Uuid
+  user                           User      @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  max_per_day                    Int       @default(5)
+  max_per_hour                   Int       @default(2)
+  quiet_start                    String    @default("23:00")
+  quiet_end                      String    @default("07:00")
+  cooldown_after_dismiss_minutes Int       @default(120)
+  max_consecutive_ignored        Int       @default(3)
+  is_globally_paused             Boolean   @default(false)
+  paused_until                   DateTime?
+  consecutive_ignored_count      Int       @default(0)
+  updated_at                     DateTime  @updatedAt
+
+  @@map("notification_rules")
+}
+
+model NotificationDevice {
+  id           String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  user_id      String    @db.Uuid
+  user         User      @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  device_token String
+  platform     Platform
+  deleted_at   DateTime?
+  created_at   DateTime  @default(now())
+  updated_at   DateTime  @updatedAt
+
+  @@map("notification_devices")
+}
+
+model Notification {
+  id                String             @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  user_id           String             @db.Uuid
+  user              User               @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  reminder_id       String?            @db.Uuid
+  reminder          Reminder?          @relation(fields: [reminder_id], references: [id], onDelete: SetNull)
+  type              NotificationType
+  title             String
+  body              String?
+  metadata          Json?
+  idempotency_key   String             @unique
+  status            NotificationStatus @default(pending)
+  suppressed_reason String?
+  sent_at           DateTime?
+  read_at           DateTime?
+  created_by        String?
+  created_at        DateTime           @default(now())
+
+  @@map("notifications")
+}
+
+model AnalyticsEvent {
+  id          String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  user_id     String    @db.Uuid
+  user        User      @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  event_type  EventType
+  entity_type String?
+  entity_id   String?   @db.Uuid
+  metadata    Json?
+  created_by  String?
+  created_at  DateTime  @default(now())
+
+  @@map("analytics_events")
+}
+
+model UserMemory {
+  id               String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  user_id          String       @db.Uuid
+  user             User         @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  memory_type      MemoryType
+  content          String
+  source           MemorySource @default(system)
+  frequency_count  Int          @default(1)
+  confidence       Float        @default(0.5)
+  last_observed_at DateTime     @default(now())
+  created_by       String?
+  updated_by       String?
+  created_at       DateTime     @default(now())
+  updated_at       DateTime     @updatedAt
+
+  @@map("user_memories")
+}
+
+model Conversation {
+  id              String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  user_id         String    @db.Uuid
+  user            User      @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  title           String?
+  last_message_at DateTime?
+  created_by      String?
+  deleted_at      DateTime?
+  created_at      DateTime  @default(now())
+  updated_at      DateTime  @updatedAt
+
+  messages      Message[]
+  ai_tool_calls AiToolCall[]
+
+  @@map("conversations")
+}
+
+model Message {
+  id              String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  conversation_id String       @db.Uuid
+  conversation    Conversation @relation(fields: [conversation_id], references: [id], onDelete: Cascade)
+  user_id         String       @db.Uuid
+  user            User         @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  role            MessageRole
+  content         String
+  tool_call_id    String?
+  metadata        Json?
+  created_at      DateTime     @default(now())
+
+  ai_tool_calls AiToolCall[]
+
+  @@map("messages")
+}
+
+model AiToolCall {
+  id              String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  conversation_id String         @db.Uuid
+  conversation    Conversation   @relation(fields: [conversation_id], references: [id], onDelete: Cascade)
+  message_id      String         @db.Uuid
+  message         Message        @relation(fields: [message_id], references: [id], onDelete: Cascade)
+  user_id         String         @db.Uuid
+  user            User           @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  tool_name       String
+  tool_input      Json
+  tool_result     Json?
+  status          ToolCallStatus @default(pending)
+  error_message   String?
+  executed_at     DateTime?
+  created_at      DateTime       @default(now())
+
+  @@map("ai_tool_calls")
+}

@@ -1,0 +1,11 @@
+{
+  "name": "polaris-monorepo",
+  "private": true,
+  "workspaces": [
+    "apps/*"
+  ],
+  "scripts": {
+    "api:start": "yarn workspace api start:dev",
+    "mcp:start": "yarn workspace mcp-server start"
+  }
+}
