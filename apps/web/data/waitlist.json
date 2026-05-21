@@ -1,0 +1,38 @@
+[
+  {
+    "email": "test@example.com",
+    "name": "Test User",
+    "motivationStyle": "aggressive",
+    "referralCode": "POL-SMVN1X",
+    "position": 1,
+    "referralCount": 1,
+    "createdAt": "2026-05-19T11:59:28.611Z"
+  },
+  {
+    "email": "friend@example.com",
+    "name": "Friend User",
+    "motivationStyle": "gentle",
+    "referralCode": "POL-8XPP98",
+    "referredBy": "POL-SMVN1X",
+    "position": 2,
+    "referralCount": 0,
+    "createdAt": "2026-05-19T11:59:39.300Z"
+  },
+  {
+    "email": "third@example.com",
+    "name": "Third User",
+    "motivationStyle": "direct",
+    "referralCode": "POL-HDOXJW",
+    "position": 3,
+    "referralCount": 0,
+    "createdAt": "2026-05-19T12:04:05.230Z"
+  },
+  {
+    "email": "simple@example.com",
+    "motivationStyle": "gentle",
+    "referralCode": "POL-Z0P7D0",
+    "position": 4,
+    "referralCount": 0,
+    "createdAt": "2026-05-19T12:13:55.181Z"
+  }
+]

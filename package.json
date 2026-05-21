@@ -6,6 +6,8 @@
   ],
   "scripts": {
     "api:start": "yarn workspace api start:dev",
-    "mcp:start": "yarn workspace mcp-server start"
+    "mcp:start": "yarn workspace mcp-server start",
+    "web:dev": "yarn workspace web dev",
+    "web:build": "yarn workspace web build"
   }
 }

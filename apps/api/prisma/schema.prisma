@@ -581,3 +581,19 @@ model AiToolCall {
 
   @@map("ai_tool_calls")
 }
+
+model Waitlist {
+  id              String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  email           String   @unique
+  name            String?
+  motivationStyle String   @default("gentle")
+  referralCode    String   @unique
+  referredBy      String?
+  position        Int
+  referralCount   Int      @default(0)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@map("waitlist")
+}
+

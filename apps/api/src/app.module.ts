@@ -20,6 +20,7 @@ import { MemoryModule } from './modules/memory/memory.module';
 import { AiContextModule } from './modules/ai-context/ai-context.module';
 import { AiOrchestratorModule } from './modules/ai-orchestrator/ai-orchestrator.module';
 import { InternalModule } from './modules/internal/internal.module';
+import { WaitlistModule } from './modules/waitlist/waitlist.module';
 
 @Module({
   imports: [
@@ -51,6 +52,7 @@ import { InternalModule } from './modules/internal/internal.module';
     AiContextModule,
     AiOrchestratorModule,
     InternalModule,
+    WaitlistModule,
   ],
   controllers: [AppController],
   providers: [AppService],
